@@ -34,7 +34,7 @@ BASE = "https://cdimages.ubuntu.com/ubuntu-wsl/noble/daily-live/current/"
 BASE_FILE = "noble-wsl-amd64.wsl"
 ROOTFS = "wsl-rootfs.tar"
 FACTORY_MARKER = f"{WSL_USER}-builder-factory-v1"
-IMAGE_MARKER = f"{WSL_USER}-builder-image-v2"
+IMAGE_MARKER = f"{WSL_USER}-builder-image-v3"
 DOCKER_BASE_IMAGE = "ubuntu:24.04"
 STRIP_TAR_MEMBERS: frozenset[str] = frozenset(
     {
@@ -52,7 +52,7 @@ export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C.UTF-8
 printf '%s\\n' '{user}-builder-factory-v1' > /etc/{user}-builder-factory
 apt-get update
-apt-get install -y --no-install-recommends build-essential clang lld ninja-build libshaderc-dev fonts-dejavu-core python3 python3-pil python3-pip python3-pytest python3-pyqt6 python3-lz4 libvulkan-dev libx11-dev glslang-tools spirv-tools zstd libzstd-dev ca-certificates curl git file pkg-config unzip p7zip-full
+apt-get install -y --no-install-recommends build-essential clang lld ninja-build libopus-dev zlib1g-dev libshaderc-dev fonts-dejavu-core python3 python3-pil python3-pip python3-pytest python3-pyqt6 python3-lz4 libvulkan-dev libx11-dev glslang-tools spirv-tools zstd libzstd-dev ca-certificates curl git file pkg-config unzip p7zip-full
 if apt-cache show dotnet-runtime-10.0 >/dev/null 2>&1; then
     apt-get install -y --no-install-recommends dotnet-runtime-10.0
 else
@@ -70,8 +70,13 @@ rm -f "/tmp/$wheel"
 python3 -m pip install --no-cache-dir --break-system-packages unicorn capstone zstandard
 if ! id '{user}' >/dev/null 2>&1; then useradd -m -s /bin/bash '{user}'; fi
 printf '[boot]\\nsystemd=false\\n[automount]\\nenabled=true\\n[user]\\ndefault={user}\\n' > /etc/wsl.conf
-printf '%s\\n' '{user}-builder-image-v2' > /etc/{user}-builder-image
+printf '%s\\n' '{user}-builder-image-v3' > /etc/{user}-builder-image
 for tool in gcc g++ clang lld ninja tar zstd glslangValidator spirv-val spirv-opt dotnet; do command -v "$tool"; done
+mkdir -p /usr/include/vma
+curl -fL --retry 3 "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/v3.3.0/include/vk_mem_alloc.h" -o /usr/include/vma/vk_mem_alloc.h
+test -f /usr/include/opus/opus.h
+test -f /usr/include/zstd.h
+test -f /usr/include/vma/vk_mem_alloc.h
 vk_version=v1.4.321
 vk_commit=2cd90f9d20df57eac214c148f3aed885372ddcfe
 vk_checkout=$(mktemp -d /tmp/ps5-vulkan.XXXXXX)

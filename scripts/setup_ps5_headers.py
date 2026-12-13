@@ -26,8 +26,8 @@ DEFAULT_VMA_URL = (
 SYSTEM_VMA_HEADER = Path("/usr/include/vma/vk_mem_alloc.h")
 
 HOST_SYMLINK_SOURCES: dict[str, Path] = {
-    "vulkan": Path("/usr/include/vulkan"),
-    "vk_video": Path("/usr/include/vk_video"),
+    "vulkan": Path("/usr/local/include/vulkan") if Path("/usr/local/include/vulkan").is_dir() else Path("/usr/include/vulkan"),
+    "vk_video": Path("/usr/local/include/vk_video") if Path("/usr/local/include/vk_video").is_dir() else Path("/usr/include/vk_video"),
     "opus": Path("/usr/include/opus"),
     "zstd.h": Path("/usr/include/zstd.h"),
     "zstd_errors.h": Path("/usr/include/zstd_errors.h"),

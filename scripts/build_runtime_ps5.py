@@ -273,6 +273,20 @@ def generate_eow_generated_headers(inc_dir: Path) -> str:
     return h.hexdigest()[:12]
 
 
+def _shaderc_link_flags() -> list[str]:
+    try:
+        out = subprocess.check_output(
+            ["pkg-config", "--libs", "shaderc"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        if out:
+            return out.split()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ["-lshaderc_shared"]
+
+
 def generate_ps5_builtin_spv_header(inc_dir: Path) -> None:
     """Compile all upstream shaders.c built-in GLSL shaders offline into ps5_builtin_spv.inc."""
     import hashlib
@@ -377,7 +391,7 @@ int main(void) {{
             f"-I{smaa_inc / 'Textures'}",
             str(gen_c),
             str(smaa_c),
-            "-lshaderc_shared",
+            *_shaderc_link_flags(),
             "-o",
             str(gen_bin),
         ],

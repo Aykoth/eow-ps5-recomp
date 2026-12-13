@@ -20,9 +20,9 @@ from builder.build_cancel import CANCELLED_PREFIX, BuildCancelled
 
 RESULT = f"{ENV_PREFIX}_RESULT "
 PROGRESS = f"{ENV_PREFIX}_PROGRESS "
-DISTRO = f"{APP_NAME}-v2"
+DISTRO = f"{APP_NAME}-v3"
 USER = re.sub(r"[^a-z0-9_-]", "", PORT_SLUG.lower()) or "ps5builder"
-MARKER = f"{USER}-builder-image-v2"
+MARKER = f"{USER}-builder-image-v3"
 MARKER_PATH = f"/etc/{USER}-builder-image"
 ROOTFS = "wsl-rootfs.tar"
 

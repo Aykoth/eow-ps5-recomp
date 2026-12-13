@@ -1479,6 +1479,17 @@ def prewarm_eow_shaders(
         d.is_file() and d.stat().st_mtime > prewarm_bin.stat().st_mtime for d in deps
     )
     if need_cc:
+        shaderc_flags = ["-lshaderc_shared"]
+        try:
+            pc_out = subprocess.check_output(
+                ["pkg-config", "--libs", "shaderc"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if pc_out:
+                shaderc_flags = pc_out.split()
+        except (OSError, subprocess.SubprocessError):
+            pass
         cmd = [
             clang,
             "-O2",
@@ -1487,7 +1498,7 @@ def prewarm_eow_shaders(
             str(prewarm_src),
             str(UPSTREAM_RUNTIME / "nvn" / "shader_prep.c"),
             str(UPSTREAM_RUNTIME / "nvn" / "maxwell" / "translate.c"),
-            "-lshaderc_shared",
+            *shaderc_flags,
             "-lpthread",
             "-lm",
             "-lz",

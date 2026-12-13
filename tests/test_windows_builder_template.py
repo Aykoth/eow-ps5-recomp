@@ -37,7 +37,7 @@ def test_make_windows_builder_version_resource_and_cli() -> None:
 def test_prepare_private_wsl_image_parameterization() -> None:
     setup = prepare_private_wsl_image.build_factory_setup("mygame")
     assert "mygame-builder-factory-v1" in setup
-    assert "mygame-builder-image-v2" in setup
+    assert "mygame-builder-image-v3" in setup
     assert "default=mygame" in setup
     assert "v1.4.321" in setup
 
